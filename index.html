@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA Design Dashboard - Formula Bharat 2027</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Formula Bharat 2027</h2>
+                <p class="subtitle">Impact Attenuator Design</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item {% if active_tab == 'module-materials' %}active{% endif %}"
+                        data-target="module-materials">
+                        <a href="#" onclick="switchTab('module-materials'); return false;">
+                            <span class="nav-icon">📂</span>
+                            <span class="nav-text">Material Database</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {% if active_tab == 'module-geometry' %}active{% endif %}"
+                        data-target="module-geometry">
+                        <a href="#" onclick="switchTab('module-geometry'); return false;">
+                            <span class="nav-icon">📐</span>
+                            <span class="nav-text">Geometry Designer</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {% if active_tab == 'module-layers' %}active{% endif %}"
+                        data-target="module-layers">
+                        <a href="#" onclick="switchTab('module-layers'); return false;">
+                            <span class="nav-icon">🧱</span>
+                            <span class="nav-text">Layer Builder</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {% if active_tab == 'module-optimization' %}active{% endif %}"
+                        data-target="module-optimization">
+                        <a href="#" onclick="switchTab('module-optimization'); return false;">
+                            <span class="nav-icon">⚙️</span>
+                            <span class="nav-text">Parameter Optimization</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {% if active_tab == 'module-mat-optimization' %}active{% endif %}"
+                        data-target="module-mat-optimization">
+                        <a href="#" onclick="switchTab('module-mat-optimization'); return false;">
+                            <span class="nav-icon">🧪</span>
+                            <span class="nav-text">Material Optimization</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {% if active_tab == 'module-crash' %}active{% endif %}"
+                        data-target="module-crash">
+                        <a href="#" onclick="switchTab('module-crash'); return false;">
+                            <span class="nav-icon">📉</span>
+                            <span class="nav-text">Crash Performance</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {% if active_tab == 'module-complete-optimization' %}active{% endif %}"
+                        data-target="module-complete-optimization">
+                        <a href="#" onclick="switchTab('module-complete-optimization'); return false;">
+                            <span class="nav-icon">🚀</span>
+                            <span class="nav-text">Complete Design Optimization</span>
+                        </a>
+                    </li>
+                    <li class="nav-item disabled">
+                        <a href="#" onclick="return false;">
+                            <span class="nav-icon">🏎️</span>
+                            <span class="nav-text">Dynamic Impact Simulation</span>
+                        </a>
+                    </li>
+                    <li class="nav-item disabled">
+                        <a href="#" onclick="return false;">
+                            <span class="nav-icon">🛡️</span>
+                            <span class="nav-text">Anti-Intrusion Plate (AIP) Design</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {% if active_tab == 'module-rule-checker' %}active{% endif %}"
+                        data-target="module-rule-checker">
+                        <a href="#" onclick="switchTab('module-rule-checker'); return false;">
+                            <span class="nav-icon">✅</span>
+                            <span class="nav-text">Formula Bharat Rule Checker</span>
+                        </a>
+                    </li>
+                    <li class="nav-item disabled">
+                        <a href="#" onclick="return false;">
+                            <span class="nav-icon">📝</span>
+                            <span class="nav-text">IAD Report Generator</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Module 1: Material Database -->
+            <div id="module-materials" class="tab-content {% if active_tab == 'module-materials' %}active{% endif %}">
+                <header class="content-header">
+                    <h1>Material Database</h1>
+                    <p class="section-description">Predefined material properties compiled for the Formula Bharat 2027
+                        Impact Attenuator design and analysis.</p>
+                </header>
+
+                <section class="content-body">
+                    <div class="geometry-layout">
+                        <!-- Materials Table Container -->
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Material Name</th>
+                                        <th class="numeric">Density (kg/m³)</th>
+                                        <th class="numeric">SEA (kJ/kg)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for mat in materials %}
+                                    <tr>
+                                        <td>{{ mat.name }}</td>
+                                        <td class="numeric font-mono">{{ "{:,.2f}".format(mat.density) }}</td>
+                                        <td class="numeric font-mono">{{ "{:,.2f}".format(mat.sea) }}</td>
+                                        <td>
+                                            <div style="display: flex; gap: 8px;">
+                                                <button type="button"
+                                                    style="padding: 4px 8px; font-size: 13px; background-color: #014db7; color: white; border: none; border-radius: 4px; cursor: pointer;"
+                                                    onclick="editMaterial('{{ mat.name }}', {{ mat.density }}, {{ mat.sea }})">Edit</button>
+                                                <form action="/" method="POST" style="margin: 0;"
+                                                    onsubmit="return confirm('Are you sure you want to delete this material?')">
+                                                    <input type="hidden" name="form_id" value="delete_material">
+                                                    <input type="hidden" name="name" value="{{ mat.name }}">
+                                                    <button type="submit"
+                                                        style="padding: 4px 8px; font-size: 13px; background-color: #EF4444; color: white; border: none; border-radius: 4px; cursor: pointer;">Delete</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Add/Update Form Card -->
+                        <div class="card form-card">
+                            <h3 id="form-title">Add New Material</h3>
+                            <p class="subtitle" style="margin-bottom: 1.5rem;">Enter properties to add a new material or
+                                update an existing one.</p>
+
+                            <form id="material-form" action="/" method="POST">
+                                <input type="hidden" name="form_id" value="add_material">
+
+                                <div class="form-group" style="margin-bottom: 1rem;">
+                                    <label for="mat-name">Material Name</label>
+                                    <input type="text" name="name" id="mat-name" placeholder="e.g. CFRP, Titanium"
+                                        required style="width: 100%; box-sizing: border-box;">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 1rem;">
+                                    <label for="mat-density">Density (kg/m³)</label>
+                                    <input type="number" step="any" name="density" id="mat-density"
+                                        placeholder="e.g. 1600" required style="width: 100%; box-sizing: border-box;">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 1.5rem;">
+                                    <label for="mat-sea">Specific Energy Absorption (SEA) (kJ/kg)</label>
+                                    <input type="number" step="any" name="sea" id="mat-sea" placeholder="e.g. 1.15"
+                                        required style="width: 100%; box-sizing: border-box;">
+                                </div>
+
+                                <div style="display: flex; gap: 8px;">
+                                    <button type="submit" class="btn btn-primary" id="mat-submit-btn">Save
+                                        Material</button>
+                                    <button type="button" class="btn" id="mat-cancel-btn"
+                                        style="display: none; background: #e2e8f0; color: #475569;"
+                                        onclick="cancelEdit()">Cancel Edit</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Module 2: Geometry Designer -->
+            <div id="module-geometry" class="tab-content {% if active_tab == 'module-geometry' %}active{% endif %}">
+                <header class="content-header">
+                    <h1>Geometry Designer</h1>
+                    <p class="section-description">Configure the outer dimensions and individual layer thicknesses of
+                        the Impact Attenuator. The calculations are processed securely in Python and sent back to
+                        display below.</p>
+                </header>
+
+                <section class="content-body">
+                    <div class="geometry-layout">
+                        <!-- Input Form Card -->
+                        <div class="card form-card">
+                            <h3>Dimensions & Layers</h3>
+                            <form id="geometry-form" action="/" method="POST">
+                                <input type="hidden" name="form_id" value="geometry">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="input-width">Width (mm)</label>
+                                        <input type="number" name="width" id="input-width" step="any" min="0.1"
+                                            value="{{ inputs.width }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="input-height">Height (mm)</label>
+                                        <input type="number" name="height" id="input-height" step="any" min="0.1"
+                                            value="{{ inputs.height }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="input-t1">Thickness of Layer 1 (mm)</label>
+                                        <input type="number" name="t1" id="input-t1" step="any" min="0"
+                                            value="{{ inputs.t1 }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="input-t2">Thickness of Layer 2 (mm)</label>
+                                        <input type="number" name="t2" id="input-t2" step="any" min="0"
+                                            value="{{ inputs.t2 }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="input-t3">Thickness of Layer 3 (mm)</label>
+                                        <input type="number" name="t3" id="input-t3" step="any" min="0"
+                                            value="{{ inputs.t3 }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="input-t4">Thickness of Layer 4 (mm)</label>
+                                        <input type="number" name="t4" id="input-t4" step="any" min="0"
+                                            value="{{ inputs.t4 }}" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Calculate</button>
+                            </form>
+                        </div>
+
+                        <!-- Results Card -->
+                        <div class="card results-card">
+                            <h3>Calculation Results</h3>
+                            <div id="results-content" class="results-content">
+                                <table class="results-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th class="numeric">Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Cross-sectional Area</td>
+                                            <td class="numeric font-mono"><span id="res-area">{{
+                                                    "{:,.2f}".format(results.area) }}</span> mm²</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Volume of Layer 1</td>
+                                            <td class="numeric font-mono"><span id="res-v1">{{
+                                                    "{:,.2f}".format(results.v1) }}</span> mm³</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Volume of Layer 2</td>
+                                            <td class="numeric font-mono"><span id="res-v2">{{
+                                                    "{:,.2f}".format(results.v2) }}</span> mm³</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Volume of Layer 3</td>
+                                            <td class="numeric font-mono"><span id="res-v3">{{
+                                                    "{:,.2f}".format(results.v3) }}</span> mm³</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Volume of Layer 4</td>
+                                            <td class="numeric font-mono"><span id="res-v4">{{
+                                                    "{:,.2f}".format(results.v4) }}</span> mm³</td>
+                                        </tr>
+                                        <tr class="highlight-row">
+                                            <td>Total Thickness</td>
+                                            <td class="numeric font-mono"><span id="res-total-thickness">{{
+                                                    "{:,.2f}".format(results.total_thickness) }}</span> mm</td>
+                                        </tr>
+                                        <tr class="highlight-row">
+                                            <td>Total Volume</td>
+                                            <td class="numeric font-mono"><span id="res-total-volume">{{
+                                                    "{:,.2f}".format(results.total_volume) }}</span> mm³</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Module 3: Layer Builder -->
+            <div id="module-layers" class="tab-content {% if active_tab == 'module-layers' %}active{% endif %}">
+                <header class="content-header">
+                    <h1>Layer Builder</h1>
+                    <p class="section-description">Configure materials, dimensions, and individual thicknesses for each
+                        of the four impact attenuator layers. The calculations are processed securely in Python and
+                        details are displayed below.</p>
+                </header>
+
+                <section class="content-body">
+                    <div class="layers-layout">
+                        <!-- Input Form Card -->
+                        <div class="card form-card full-width">
+                            <h3>Configure Attenuator Layers</h3>
+                            <form id="layer-builder-form" action="/" method="POST">
+                                <input type="hidden" name="form_id" value="layers">
+                                <div class="layer-table-container">
+                                    <table class="layer-input-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Layer</th>
+                                                <th>Material Selection</th>
+                                                <th class="numeric" style="text-align: left; padding-left: 20px;">Width
+                                                    (mm)</th>
+                                                <th class="numeric" style="text-align: left; padding-left: 20px;">Height
+                                                    (mm)</th>
+                                                <th class="numeric" style="text-align: left; padding-left: 20px;">
+                                                    Thickness (mm)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for i in range(1, 5) %}
+                                            <tr>
+                                                <td class="font-semibold" style="vertical-align: middle;">Layer {{ i }}
+                                                </td>
+                                                <td>
+                                                    <select name="mat_{{ i }}" id="input-layer-mat-{{ i }}"
+                                                        class="form-select" required>
+                                                        {% for mat in materials %}
+                                                        <option value="{{ mat.name }}" {% if layer_inputs and
+                                                            layer_inputs['mat_' ~ i]==mat.name %}selected{% endif %}>{{
+                                                            mat.name }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="number" name="w_{{ i }}" id="input-layer-w-{{ i }}"
+                                                        class="form-input numeric-input" step="any" min="0.1"
+                                                        value="{{ layer_inputs['w_' ~ i] }}" required>
+                                                </td>
+                                                <td>
+                                                    <input type="number" name="h_{{ i }}" id="input-layer-h-{{ i }}"
+                                                        class="form-input numeric-input" step="any" min="0.1"
+                                                        value="{{ layer_inputs['h_' ~ i] }}" required>
+                                                </td>
+                                                <td>
+                                                    <input type="number" name="t_{{ i }}" id="input-layer-t-{{ i }}"
+                                                        class="form-input numeric-input" step="any" min="0"
+                                                        value="{{ layer_inputs['t_' ~ i] }}" required>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <button type="submit" class="btn btn-primary margin-top">Calculate Layers</button>
+                            </form>
+                        </div>
+
+                        <!-- Results Card -->
+                        <div class="card results-card full-width margin-top">
+                            <h3>Calculation Results</h3>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Layer</th>
+                                            <th>Material</th>
+                                            <th class="numeric">Area (mm²)</th>
+                                            <th class="numeric">Volume (mm³)</th>
+                                            <th class="numeric">Mass (kg)</th>
+                                            <th class="numeric">SEA (kJ/kg)</th>
+                                            <th class="numeric">Energy (J)</th>
+                                            <th class="numeric">Area %</th>
+                                            <th class="numeric">Mass %</th>
+                                            <th class="numeric">Energy %</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for r in layer_results %}
+                                        <tr>
+                                            <td class="font-semibold">Layer {{ r.layer_num }}</td>
+                                            <td id="res-layer-mat-{{ r.layer_num }}">{{ r.material }}</td>
+                                            <td class="numeric font-mono"><span id="res-layer-area-{{ r.layer_num }}">{{
+                                                    "{:,.2f}".format(r.area) }}</span></td>
+                                            <td class="numeric font-mono"><span id="res-layer-vol-{{ r.layer_num }}">{{
+                                                    "{:,.2f}".format(r.volume) }}</span></td>
+                                            <td class="numeric font-mono"><span id="res-layer-mass-{{ r.layer_num }}">{{
+                                                    "{:,.4f}".format(r.mass) }}</span></td>
+                                            <td class="numeric font-mono"><span id="res-layer-sea-{{ r.layer_num }}">{{
+                                                    "{:,.2f}".format(r.sea) }}</span></td>
+                                            <td class="numeric font-mono"><span
+                                                    id="res-layer-energy-{{ r.layer_num }}">{{
+                                                    "{:,.2f}".format(r.energy) }}</span></td>
+                                            <td class="numeric font-mono"><span
+                                                    id="res-layer-area-pct-{{ r.layer_num }}">{{
+                                                    "{:,.2f}".format(r.area_pct) }}</span>%</td>
+                                            <td class="numeric font-mono"><span
+                                                    id="res-layer-mass-pct-{{ r.layer_num }}">{{
+                                                    "{:,.2f}".format(r.mass_pct) }}</span>%</td>
+                                            <td class="numeric font-mono"><span
+                                                    id="res-layer-energy-pct-{{ r.layer_num }}">{{
+                                                    "{:,.2f}".format(r.energy_pct) }}</span>%</td>
+                                        </tr>
+                                        {% endfor %}
+                                        <tr class="highlight-row">
+                                            <td colspan="2">Assembly Totals</td>
+                                            <td class="numeric">-</td>
+                                            <td class="numeric">-</td>
+                                            <td class="numeric font-mono"><span id="res-totals-mass">{{
+                                                    "{:,.4f}".format(totals.total_mass) }}</span> kg</td>
+                                            <td class="numeric font-mono"><span id="res-totals-sea">{{
+                                                    "{:,.2f}".format(totals.overall_sea) }}</span> kJ/kg</td>
+                                            <td class="numeric font-mono"><span id="res-totals-energy">{{
+                                                    "{:,.2f}".format(totals.total_energy) }}</span> J</td>
+                                            <td class="numeric font-mono">100.00%</td>
+                                            <td class="numeric font-mono">100.00%</td>
+                                            <td class="numeric font-mono">100.00%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Module 4: Parameter Optimization -->
+            <div id="module-optimization"
+                class="tab-content {% if active_tab == 'module-optimization' %}active{% endif %}">
+                <header class="content-header">
+                    <h1>Parameter Optimization</h1>
+                    <p class="section-description">Integrates Programs 11–14 to sweep thickness, width, height, and
+                        density. Python finds the parameter value that minimizes mass while absorbing at least 7350 J of
+                        energy.</p>
+                </header>
+
+                <section class="content-body">
+                    <!-- Multi-column inputs form -->
+                    <form id="optimization-form" action="/" method="POST">
+                        <input type="hidden" name="form_id" value="optimization">
+                        <div class="opt-layout">
+                            <!-- Base Geometry & Material Properties -->
+                            <div class="card form-card">
+                                <h3>Base Configuration</h3>
+                                <div class="form-grid-opt">
+                                    <div class="form-group">
+                                        <label for="opt-material">Material Preset</label>
+                                        <select name="material" id="opt-material" class="form-select"
+                                            onchange="onMaterialChange(this)" required>
+                                            {% for mat in materials %}
+                                            <option value="{{ mat.name }}" {% if opt_inputs.material==mat.name
+                                                %}selected{% endif %}>{{ mat.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="opt-width">Base Width (mm)</label>
+                                        <input type="number" name="width" id="opt-width" step="any" min="0.1"
+                                            value="{{ opt_inputs.width }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="opt-height">Base Height (mm)</label>
+                                        <input type="number" name="height" id="opt-height" step="any" min="0.1"
+                                            value="{{ opt_inputs.height }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="opt-thickness">Base Thickness (mm)</label>
+                                        <input type="number" name="thickness" id="opt-thickness" step="any" min="0.1"
+                                            value="{{ opt_inputs.thickness }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="opt-density">Custom Density (kg/m³)</label>
+                                        <input type="number" name="density" id="opt-density" step="any" min="0.1"
+                                            value="{{ opt_inputs.density }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="opt-sea">Custom SEA (kJ/kg)</label>
+                                        <input type="number" name="sea" id="opt-sea" step="any" min="0.01"
+                                            value="{{ opt_inputs.sea }}" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Parameter Sweeps Card -->
+                            <div class="card form-card">
+                                <h3>Sweep Limits</h3>
+                                <div class="sweep-grid">
+                                    <div class="sweep-rowheader">Parameter</div>
+                                    <div class="sweep-header">Min</div>
+                                    <div class="sweep-header">Max</div>
+                                    <div class="sweep-header">Step</div>
+
+                                    <!-- Thickness Sweep -->
+                                    <div class="sweep-label">Thickness (mm)</div>
+                                    <div><input type="number" name="t_min" class="form-input sweep-input"
+                                            value="{{ opt_inputs.t_min }}" required></div>
+                                    <div><input type="number" name="t_max" class="form-input sweep-input"
+                                            value="{{ opt_inputs.t_max }}" required></div>
+                                    <div><input type="number" name="t_step" class="form-input sweep-input"
+                                            value="{{ opt_inputs.t_step }}" required></div>
+
+                                    <!-- Width Sweep -->
+                                    <div class="sweep-label">Width (mm)</div>
+                                    <div><input type="number" name="w_min" class="form-input sweep-input"
+                                            value="{{ opt_inputs.w_min }}" required></div>
+                                    <div><input type="number" name="w_max" class="form-input sweep-input"
+                                            value="{{ opt_inputs.w_max }}" required></div>
+                                    <div><input type="number" name="w_step" class="form-input sweep-input"
+                                            value="{{ opt_inputs.w_step }}" required></div>
+
+                                    <!-- Height Sweep -->
+                                    <div class="sweep-label">Height (mm)</div>
+                                    <div><input type="number" name="h_min" class="form-input sweep-input"
+                                            value="{{ opt_inputs.h_min }}" required></div>
+                                    <div><input type="number" name="h_max" class="form-input sweep-input"
+                                            value="{{ opt_inputs.h_max }}" required></div>
+                                    <div><input type="number" name="h_step" class="form-input sweep-input"
+                                            value="{{ opt_inputs.h_step }}" required></div>
+
+                                    <!-- Density Sweep -->
+                                    <div class="sweep-label">Density (kg/m³)</div>
+                                    <div><input type="number" name="d_min" class="form-input sweep-input"
+                                            value="{{ opt_inputs.d_min }}" required></div>
+                                    <div><input type="number" name="d_max" class="form-input sweep-input"
+                                            value="{{ opt_inputs.d_max }}" required></div>
+                                    <div><input type="number" name="d_step" class="form-input sweep-input"
+                                            value="{{ opt_inputs.d_step }}" required></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary margin-top">Run Optimization</button>
+                    </form>
+
+                    <!-- Results Panel -->
+                    <div class="opt-results-section margin-top">
+                        <h3>Optimization Results</h3>
+                        {% if opt_results %}
+                        <div class="opt-results-grid">
+                            {% for key, val in opt_results.items() %}
+                            <div class="card result-card-opt">
+                                <div class="res-card-header">
+                                    <h4>{{ val.param }} Sweep</h4>
+                                    <span
+                                        class="badge {% if val.status == 'FEASIBLE' %}badge-success{% else %}badge-error{% endif %}">
+                                        {{ val.status }}
+                                    </span>
+                                </div>
+                                <div class="res-card-body">
+                                    <div class="res-metric">
+                                        <span class="label">Optimum Value</span>
+                                        <span class="value font-mono highlight">{{ val.opt_val }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Minimum Mass</span>
+                                        <span class="value font-mono">
+                                            {% if val.mass is not none %}{{ "{:,.4f}".format(val.mass) }} kg{% else
+                                            %}-{% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Energy Absorbed</span>
+                                        <span class="value font-mono">
+                                            {% if val.energy is not none %}{{ "{:,.2f}".format(val.energy) }} J{% else
+                                            %}-{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="results-empty-state">
+                            Configure sweeps above and click Run Optimization to view results.
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+
+            <!-- Module 5: Material Optimization -->
+            <div id="module-mat-optimization"
+                class="tab-content {% if active_tab == 'module-mat-optimization' %}active{% endif %}">
+                <header class="content-header">
+                    <h1>Material Optimization</h1>
+                    <p class="section-description">Integrates Programs 15–19 into a single workspace. Calculates the
+                        feasibility of the material combination, and optimizes the sequence order, Honeycomb cell size,
+                        foam density, and CFRP layups using custom scoring formulas.</p>
+                </header>
+
+                <section class="content-body">
+                    <!-- Layer Input Configuration Form -->
+                    <form id="material-opt-form" action="/" method="POST">
+                        <input type="hidden" name="form_id" value="mat_optimization">
+                        <div class="card form-card full-width">
+                            <h3>Configure Layer Configuration</h3>
+                            <div class="layer-table-container">
+                                <table class="layer-input-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Layer</th>
+                                            <th>Material Selection (Combination)</th>
+                                            <th class="numeric" style="text-align: left; padding-left: 20px;">Width (mm)
+                                            </th>
+                                            <th class="numeric" style="text-align: left; padding-left: 20px;">Height
+                                                (mm)</th>
+                                            <th class="numeric" style="text-align: left; padding-left: 20px;">Thickness
+                                                (mm)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for i in range(1, 5) %}
+                                        <tr>
+                                            <td class="font-semibold" style="vertical-align: middle;">Layer {{ i }}</td>
+                                            <td>
+                                                <select name="mat_{{ i }}" class="form-select" required>
+                                                    {% for mat in materials %}
+                                                    <option value="{{ mat.name }}" {% if mat_opt_inputs and
+                                                        mat_opt_inputs['mat_' ~ i]==mat.name %}selected{% endif %}>{{
+                                                        mat.name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <input type="number" name="w_{{ i }}" class="form-input numeric-input"
+                                                    step="any" min="0.1" value="{{ mat_opt_inputs['w_' ~ i] }}"
+                                                    required>
+                                            </td>
+                                            <td>
+                                                <input type="number" name="h_{{ i }}" class="form-input numeric-input"
+                                                    step="any" min="0.1" value="{{ mat_opt_inputs['h_' ~ i] }}"
+                                                    required>
+                                            </td>
+                                            <td>
+                                                <input type="number" name="t_{{ i }}" class="form-input numeric-input"
+                                                    step="any" min="0" value="{{ mat_opt_inputs['t_' ~ i] }}" required>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button type="submit" class="btn btn-primary margin-top">Run Optimization</button>
+                        </div>
+                    </form>
+
+                    <!-- Optimization Results cards -->
+                    <div class="opt-results-section margin-top">
+                        <h3>Optimization Results</h3>
+                        {% if mat_opt_results %}
+                        <div class="mat-opt-results-grid">
+                            <!-- 1. Combination Analysis Card -->
+                            <div class="card result-card-opt">
+                                <div class="res-card-header">
+                                    <h4>Material Combination</h4>
+                                    <span
+                                        class="badge {% if mat_opt_results.combination.status == 'FEASIBLE DESIGN' %}badge-success{% else %}badge-error{% endif %}">
+                                        {{ mat_opt_results.combination.status }}
+                                    </span>
+                                </div>
+                                <div class="res-card-body">
+                                    <div class="res-metric">
+                                        <span class="label">Combination Mass</span>
+                                        <span class="value font-mono">{{
+                                            "{:,.4f}".format(mat_opt_results.combination.mass) }} kg</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Total Energy</span>
+                                        <span class="value font-mono">{{
+                                            "{:,.2f}".format(mat_opt_results.combination.energy) }} J</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Overall SEA</span>
+                                        <span class="value font-mono">{{
+                                            "{:,.2f}".format(mat_opt_results.combination.sea) }} kJ/kg</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. Sequence Optimization Card -->
+                            <div class="card result-card-opt">
+                                <div class="res-card-header">
+                                    <h4>Layer Sequence </h4>
+                                    <span class="badge badge-success">OPTIMIZED</span>
+                                </div>
+                                <div class="res-card-body">
+                                    <div class="res-metric"
+                                        style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                                        <span class="label">Best Sequence</span>
+                                        <span class="value font-semibold" style="font-size: 12px; color: #0f172a;">{{
+                                            mat_opt_results.sequence.best_name }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Sequence Score</span>
+                                        <span class="value font-mono highlight">{{
+                                            "{:,.2f}".format(mat_opt_results.sequence.score) }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Min Sequence Mass</span>
+                                        <span class="value font-mono">{{ "{:,.4f}".format(mat_opt_results.sequence.mass)
+                                            }} kg</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. Al Honeycomb Cell Size Card -->
+                            <div class="card result-card-opt">
+                                <div class="res-card-header">
+                                    <h4>Honeycomb Cell Size</h4>
+                                    <span class="badge badge-success">OPTIMIZED</span>
+                                </div>
+                                <div class="res-card-body">
+                                    <div class="res-metric">
+                                        <span class="label">Optimum Cell Size</span>
+                                        <span class="value font-mono highlight">{{
+                                            "{:.1f}".format(mat_opt_results.honeycomb.best_cell) }} mm</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Optimization Score</span>
+                                        <span class="value font-mono">{{
+                                            "{:,.2f}".format(mat_opt_results.honeycomb.score) }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Honeycomb Mass</span>
+                                        <span class="value font-mono">{{
+                                            "{:,.4f}".format(mat_opt_results.honeycomb.mass) }} kg</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. Al Foam Density Card -->
+                            <div class="card result-card-opt">
+                                <div class="res-card-header">
+                                    <h4>Aluminium Foam</h4>
+                                    <span class="badge badge-success">OPTIMIZED</span>
+                                </div>
+                                <div class="res-card-body">
+                                    <div class="res-metric">
+                                        <span class="label">Optimum Density</span>
+                                        <span class="value font-mono highlight">{{ mat_opt_results.foam.best_density }}
+                                            kg/m³</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Plateau SEA</span>
+                                        <span class="value font-mono">{{ "{:,.2f}".format(mat_opt_results.foam.best_sea)
+                                            }} kJ/kg</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Optimization Score</span>
+                                        <span class="value font-mono">{{ "{:,.3f}".format(mat_opt_results.foam.score)
+                                            }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5. CFRP Layup Card -->
+                            <div class="card result-card-opt">
+                                <div class="res-card-header">
+                                    <h4>CFRP Ply layup (P19)</h4>
+                                    <span class="badge badge-success">OPTIMIZED</span>
+                                </div>
+                                <div class="res-card-body">
+                                    <div class="res-metric">
+                                        <span class="label">Optimum Ply Layup</span>
+                                        <span class="value font-mono highlight">{{ mat_opt_results.cfrp.best_layup
+                                            }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Layup SEA</span>
+                                        <span class="value font-mono">{{ "{:,.2f}".format(mat_opt_results.cfrp.best_sea)
+                                            }} kJ/kg</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Optimization Score</span>
+                                        <span class="value font-mono">{{ "{:,.3f}".format(mat_opt_results.cfrp.score)
+                                            }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 6. Assembly Totals Summary Card -->
+                            <div class="card result-card-opt summary-card">
+                                <div class="res-card-header">
+                                    <h4>Assembly Totals</h4>
+                                    <span class="badge badge-success"
+                                        style="background-color: #0f172a; color: #ffffff;">SUMMARY</span>
+                                </div>
+                                <div class="res-card-body">
+                                    <div class="res-metric">
+                                        <span class="label">Total Combination Mass</span>
+                                        <span class="value font-mono" style="font-weight: 700;">{{
+                                            "{:,.4f}".format(mat_opt_results.combination.mass) }} kg</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Total Combination Energy</span>
+                                        <span class="value font-mono" style="font-weight: 700;">{{
+                                            "{:,.2f}".format(mat_opt_results.combination.energy) }} J</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Overall Combination SEA</span>
+                                        <span class="value font-mono" style="font-weight: 700;">{{
+                                            "{:,.2f}".format(mat_opt_results.combination.sea) }} kJ/kg</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="results-empty-state">
+                            Configure layers above and click Run Optimization to view results.
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+            <!-- Module 6: Crash Performance -->
+            <div id="module-crash" class="tab-content {% if active_tab == 'module-crash' %}active{% endif %}">
+                <header class="content-header">
+                    <h1>Crash Performance</h1>
+                    <p class="section-description">Integrates Programs 20, 21, and 22. Calculates energy distribution
+                        efficiencies and sweeps crush distances and peak factors to optimize safety factors and peak
+                        deceleration.</p>
+                </header>
+
+                <section class="content-body">
+                    <form id="crash-performance-form" action="/" method="POST">
+                        <input type="hidden" name="form_id" value="crash_performance">
+                        <div class="opt-layout">
+                            <!-- Impact Config -->
+                            <div class="card form-card">
+                                <h3>Impact Parameters</h3>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="crash-energy">Impact Energy (J)</label>
+                                        <input type="number" name="energy" id="crash-energy" step="any" min="0.1"
+                                            value="{{ crash_inputs.energy }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="crash-mass">Vehicle Mass (kg)</label>
+                                        <input type="number" name="mass" id="crash-mass" step="any" min="0.1"
+                                            value="{{ crash_inputs.mass }}" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Energy Ratios -->
+                            <div class="card form-card">
+                                <h3>Energy Ratios (%)</h3>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="crash-ratio1">Layer 1 (CFRP) Ratio (%)</label>
+                                        <input type="number" name="ratio_1" id="crash-ratio1" step="any" min="0"
+                                            max="100" value="{{ crash_inputs.ratio_1 }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="crash-ratio2">Layer 2 (Honeycomb) Ratio (%)</label>
+                                        <input type="number" name="ratio_2" id="crash-ratio2" step="any" min="0"
+                                            max="100" value="{{ crash_inputs.ratio_2 }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="crash-ratio3">Layer 3 (Foam) Ratio (%)</label>
+                                        <input type="number" name="ratio_3" id="crash-ratio3" step="any" min="0"
+                                            max="100" value="{{ crash_inputs.ratio_3 }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="crash-ratio4">Layer 4 (PU Foam) Ratio (%)</label>
+                                        <input type="number" name="ratio_4" id="crash-ratio4" step="any" min="0"
+                                            max="100" value="{{ crash_inputs.ratio_4 }}" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary margin-top">Analyze Performance</button>
+                    </form>
+
+                    <!-- Results Panel -->
+                    <div class="opt-results-section margin-top">
+                        <h3>Crash Analysis Results</h3>
+                        {% if crash_results %}
+                        <!-- 1. Energy Distribution -->
+                        <div class="card results-card full-width">
+                            <h3>Energy Distribution Details (P20)</h3>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Layer</th>
+                                            <th>Material</th>
+                                            <th class="numeric">Layer Mass (kg)</th>
+                                            <th class="numeric">Target Energy (J)</th>
+                                            <th class="numeric">Calculated SEA (kJ/kg)</th>
+                                            <th class="numeric">Material SEA (kJ/kg)</th>
+                                            <th class="numeric">Efficiency (%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for r in crash_results.energy_distribution %}
+                                        <tr>
+                                            <td class="font-semibold">Layer {{ r.layer_num }}</td>
+                                            <td>{{ r.material }}</td>
+                                            <td class="numeric font-mono">{{ "{:,.4f}".format(r.mass) }}</td>
+                                            <td class="numeric font-mono">{{ "{:,.2f}".format(r.energy) }}</td>
+                                            <td class="numeric font-mono">{{ "{:,.2f}".format(r.calculated_sea) }}</td>
+                                            <td class="numeric font-mono">{{ "{:,.2f}".format(r.material_sea) }}</td>
+                                            <td class="numeric font-mono">{{ "{:,.2f}".format(r.efficiency) }}%</td>
+                                        </tr>
+                                        {% endfor %}
+                                        <tr class="highlight-row">
+                                            <td colspan="2">Assembly Totals</td>
+                                            <td class="numeric font-mono">{{ "{:,.4f}".format(crash_results.totals.mass)
+                                                }} kg</td>
+                                            <td class="numeric font-mono">{{
+                                                "{:,.2f}".format(crash_results.totals.energy) }} J</td>
+                                            <td class="numeric font-mono">{{
+                                                "{:,.2f}".format(crash_results.totals.overall_sea) }} kJ/kg</td>
+                                            <td class="numeric">-</td>
+                                            <td class="numeric">-</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 2. Sweeps and Best Performing Layer Grid -->
+                        <div class="mat-opt-results-grid margin-top">
+                            <!-- Best Performing Layer -->
+                            <div class="card result-card-opt">
+                                <div class="res-card-header">
+                                    <h4>Best Layer (P20)</h4>
+                                    <span class="badge badge-success">OPTIMAL</span>
+                                </div>
+                                <div class="res-card-body">
+                                    <div class="res-metric">
+                                        <span class="label">Optimal Layer</span>
+                                        <span class="value font-semibold">Layer {{ crash_results.best_layer.num
+                                            }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Material</span>
+                                        <span class="value font-semibold">{{ crash_results.best_layer.material }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Crush Efficiency</span>
+                                        <span class="value font-mono highlight">{{
+                                            "{:,.2f}".format(crash_results.best_layer.efficiency) }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Peak Force Opt -->
+                            <div class="card result-card-opt">
+                                <div class="res-card-header">
+                                    <h4>Peak Impact Force (P21)</h4>
+                                    <span class="badge badge-success">OPTIMIZED</span>
+                                </div>
+                                <div class="res-card-body">
+                                    <div class="res-metric">
+                                        <span class="label">Optimum Distance</span>
+                                        <span class="value font-mono highlight">{{ crash_results.p21.distance }}
+                                            mm</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Peak Factor</span>
+                                        <span class="value font-mono">{{ "{:.2f}".format(crash_results.p21.factor)
+                                            }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Peak Impact Force</span>
+                                        <span class="value font-mono">{{ "{:,.1f}".format(crash_results.p21.peak_force)
+                                            }} N</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Peak Deceleration</span>
+                                        <span class="value font-mono">{{ "{:,.2f}".format(crash_results.p21.peak_g) }}
+                                            g</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Safety Factor</span>
+                                        <span class="value font-mono">{{ "{:,.3f}".format(crash_results.p21.safety)
+                                            }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Optimization Score</span>
+                                        <span class="value font-mono">{{ "{:,.3f}".format(crash_results.p21.score)
+                                            }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Peak Decel Opt -->
+                            <div class="card result-card-opt">
+                                <div class="res-card-header">
+                                    <h4>Peak Deceleration (P22)</h4>
+                                    <span class="badge badge-success">OPTIMIZED</span>
+                                </div>
+                                <div class="res-card-body">
+                                    <div class="res-metric">
+                                        <span class="label">Optimum Distance</span>
+                                        <span class="value font-mono highlight">{{ crash_results.p22.distance }}
+                                            mm</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Peak Factor</span>
+                                        <span class="value font-mono">{{ "{:.2f}".format(crash_results.p22.factor)
+                                            }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Peak Deceleration</span>
+                                        <span class="value font-mono highlight">{{
+                                            "{:,.2f}".format(crash_results.p22.peak_g) }} g</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Injury Rating Index</span>
+                                        <span class="value font-mono">{{ "{:,.3f}".format(crash_results.p22.injury)
+                                            }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Safety Factor</span>
+                                        <span class="value font-mono">{{ "{:,.3f}".format(crash_results.p22.safety)
+                                            }}</span>
+                                    </div>
+                                    <div class="res-metric">
+                                        <span class="label">Optimization Score</span>
+                                        <span class="value font-mono">{{ "{:,.3f}".format(crash_results.p22.score)
+                                            }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+
+            <!-- Module 7: Complete Design Optimization -->
+            <div id="module-complete-optimization"
+                class="tab-content {% if active_tab == 'module-complete-optimization' %}active{% endif %}">
+                <header class="content-header">
+                    <h1>Complete Design Optimization</h1>
+                    <p class="section-description">Integrates Programs 23 and 25 to perform a complete design space
+                        search, evaluating all possible thickness, width, and height combinations to determine the
+                        optimum Impact Attenuator configuration.</p>
+                </header>
+
+                <section class="content-body">
+                    <!-- Retrieved Inputs Status -->
+                    <div class="card margin-bottom">
+                        <h3>Retrieved Optimization Parameters</h3>
+                        <p class="subtitle" style="margin-bottom: 1.5rem;">Values retrieved dynamically from previous
+                            modules:</p>
+                        <div class="metrics-grid"
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                            <div class="metric-card"
+                                style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                                <span class="label"
+                                    style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Required
+                                    Energy (Module 6)</span>
+                                <span class="value font-mono highlight"
+                                    style="font-size: 1.25rem; font-weight: bold; color: var(--primary);">{{
+                                    "{:,.1f}".format(crash_inputs.energy) }} J</span>
+                            </div>
+                            <div class="metric-card"
+                                style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                                <span class="label"
+                                    style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Vehicle
+                                    Mass (Module 6)</span>
+                                <span class="value font-mono highlight"
+                                    style="font-size: 1.25rem; font-weight: bold; color: var(--primary);">{{
+                                    "{:,.1f}".format(crash_inputs.mass) }} kg</span>
+                            </div>
+                            <div class="metric-card"
+                                style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                                <span class="label"
+                                    style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Materials
+                                    Tracked</span>
+                                <span class="value" style="font-size: 1.1rem; font-weight: 500;">CFRP, Honeycomb, Al
+                                    Foam, PU Foam</span>
+                            </div>
+                        </div>
+                        <div
+                            style="margin-top: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+                            <form action="/" method="POST">
+                                <input type="hidden" name="form_id" value="complete_optimization">
+                                <button type="submit" class="btn btn-primary"
+                                    style="padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 600;">Run Complete
+                                    Optimization</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    {% if complete_opt_run %}
+                    <div class="complete-opt-results-container"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+
+                        <!-- Unconstrained Results Card (Program 23) -->
+                        <div class="card">
+                            <div class="card-header"
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;">
+                                <h3 style="margin: 0; font-size: 1.25rem;">Unconstrained Optimum (Program 23)</h3>
+                                <span class="badge badge-success">COMPLETED</span>
+                            </div>
+                            <div class="card-body">
+                                <table class="results-table" style="width: 100%; border-collapse: collapse;">
+                                    <tbody>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">CFRP Thickness</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p23.cfrp }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Al Honeycomb
+                                                Thickness</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p23.honeycomb }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Al Foam Thickness
+                                            </td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p23.foam }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">PU Foam Thickness
+                                            </td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p23.pu }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted); font-weight: bold;">
+                                                Total Thickness</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: bold; color: var(--primary);">
+                                                {{ complete_opt_p23.total_thickness }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Optimum Width</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p23.width }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Optimum Height</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p23.height }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Total Mass</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:.3f}".format(complete_opt_p23.mass) }} kg</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Total Energy
+                                                Absorption</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:,.2f}".format(complete_opt_p23.energy) }} J</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Overall SEA</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:.2f}".format(complete_opt_p23.sea) }} kJ/kg</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Peak Impact Force
+                                            </td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:,.2f}".format(complete_opt_p23.force) }} N</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Peak Deceleration
+                                            </td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:.2f}".format(complete_opt_p23.peak_g) }} g</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Safety Factor</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:.2f}".format(complete_opt_p23.safety) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted); font-weight: bold;">
+                                                Optimization Score</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: bold; color: var(--primary);">
+                                                {{ "{:.3f}".format(complete_opt_p23.score) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Constrained Results Card (Program 25) -->
+                        <div class="card">
+                            <div class="card-header"
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem;">
+                                <h3 style="margin: 0; font-size: 1.25rem;">Constrained Optimum (Program 25)</h3>
+                                {% if complete_opt_p25 %}
+                                <span class="badge badge-success">FEASIBLE</span>
+                                {% else %}
+                                <span class="badge badge-error">NO FEASIBLE DESIGN</span>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                {% if complete_opt_p25 %}
+                                <table class="results-table" style="width: 100%; border-collapse: collapse;">
+                                    <tbody>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">CFRP Thickness</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p25.cfrp }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Al Honeycomb
+                                                Thickness</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p25.honeycomb }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Al Foam Thickness
+                                            </td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p25.foam }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">PU Foam Thickness
+                                            </td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p25.pu }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted); font-weight: bold;">
+                                                Total Thickness</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: bold; color: var(--primary);">
+                                                {{ complete_opt_p25.total_thickness }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Optimum Width</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p25.width }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Optimum Height</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                complete_opt_p25.height }} mm</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Total Mass</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:.3f}".format(complete_opt_p25.mass) }} kg</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Total Energy
+                                                Absorption</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:,.2f}".format(complete_opt_p25.energy) }} J</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Overall SEA</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:.2f}".format(complete_opt_p25.sea) }} kJ/kg</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Peak Impact Force
+                                            </td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:,.2f}".format(complete_opt_p25.force) }} N</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Peak Deceleration
+                                            </td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:.2f}".format(complete_opt_p25.peak_g) }} g</td>
+                                        </tr>
+                                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted);">Safety Factor</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: 600;">{{
+                                                "{:.2f}".format(complete_opt_p25.safety) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 0.6rem 0; color: var(--text-muted); font-weight: bold;">
+                                                Optimization Score</td>
+                                            <td class="numeric font-mono"
+                                                style="padding: 0.6rem 0; text-align: right; font-weight: bold; color: var(--primary);">
+                                                {{ "{:.3f}".format(complete_opt_p25.score) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                {% else %}
+                                <div
+                                    style="text-align: center; padding: 3rem 1.5rem; background: rgba(239, 68, 68, 0.05); border-radius: 6px; border: 1px dashed rgba(239, 68, 68, 0.3);">
+                                    <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">⚠️</span>
+                                    <h4 style="margin: 0 0 0.5rem; color: var(--danger); font-size: 1.1rem;">No Feasible
+                                        Design Found</h4>
+                                    <p
+                                        style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
+                                        No design combination in the evaluated space satisfies all safety and compliance
+                                        constraints of Program 25:</p>
+                                    <ul
+                                        style="text-align: left; display: inline-block; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+                                        <li>Total Energy &ge; {{ "{:,.1f}".format(crash_inputs.energy) }} J</li>
+                                        <li>Total Mass &le; 2.0 kg</li>
+                                        <li>Peak Impact Force &le; 80,000 N</li>
+                                        <li>Peak Deceleration &le; 40 g</li>
+                                        <li>Overall SEA &ge; 5.0 kJ/kg</li>
+                                    </ul>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                    </div>
+                    {% endif %}
+                </section>
+            </div>
+
+            <!-- Module 8: Formula Bharat Rule Checker -->
+            <div id="module-rule-checker"
+                class="tab-content {% if active_tab == 'module-rule-checker' %}active{% endif %}">
+                <header class="content-header">
+                    <h1>Formula Bharat Rule Checker</h1>
+                    <p class="section-description">Evaluates the final impact attenuator design parameters against the
+                        technical safety and compliance constraints specified in the Formula Bharat 2027 rules.</p>
+                </header>
+
+                <section class="content-body">
+                    <div class="geometry-layout">
+                        <!-- Input Form Card -->
+                        <div class="card form-card">
+                            <h3>Design Parameters</h3>
+                            <p class="subtitle" style="margin-bottom: 1.5rem;">Parameters automatically retrieved from
+                                previous modules. You can edit them manually to re-verify compliance.</p>
+
+                            <form id="rule-checker-form" action="/" method="POST">
+                                <input type="hidden" name="form_id" value="rule_checker">
+
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="checker-width">Width (mm)</label>
+                                        <input type="number" step="any" name="width" id="checker-width"
+                                            value="{{ checker_inputs.width }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="checker-height">Height (mm)</label>
+                                        <input type="number" step="any" name="height" id="checker-height"
+                                            value="{{ checker_inputs.height }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="checker-tcfrp">CFRP Thickness (mm)</label>
+                                        <input type="number" step="any" name="tcfrp" id="checker-tcfrp"
+                                            value="{{ checker_inputs.tcfrp }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="checker-thoney">Honeycomb Thickness (mm)</label>
+                                        <input type="number" step="any" name="thoney" id="checker-thoney"
+                                            value="{{ checker_inputs.thoney }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="checker-tfoam">Al Foam Thickness (mm)</label>
+                                        <input type="number" step="any" name="tfoam" id="checker-tfoam"
+                                            value="{{ checker_inputs.tfoam }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="checker-tpu">PU Foam Thickness (mm)</label>
+                                        <input type="number" step="any" name="tpu" id="checker-tpu"
+                                            value="{{ checker_inputs.tpu }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="checker-mass">Total Mass (kg)</label>
+                                        <input type="number" step="any" name="total_mass" id="checker-mass"
+                                            value="{{ checker_inputs.total_mass }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="checker-energy">Total Energy (J)</label>
+                                        <input type="number" step="any" name="total_energy" id="checker-energy"
+                                            value="{{ checker_inputs.total_energy }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="checker-force">Peak Impact Force (N)</label>
+                                        <input type="number" step="any" name="peak_force" id="checker-force"
+                                            value="{{ checker_inputs.peak_force }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="checker-peakg">Peak Deceleration (g)</label>
+                                        <input type="number" step="any" name="peak_g" id="checker-peakg"
+                                            value="{{ checker_inputs.peak_g }}" required>
+                                    </div>
+                                    <div class="form-group" style="grid-column: span 2;">
+                                        <label for="checker-sea">Overall SEA (kJ/kg)</label>
+                                        <input type="number" step="any" name="overall_sea" id="checker-sea"
+                                            value="{{ checker_inputs.overall_sea }}" required>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">Check Compliance</button>
+                            </form>
+                        </div>
+
+                        <!-- Results Card -->
+                        <div class="card result-card">
+                            <h3>Compliance Check Results</h3>
+
+                            {% if checker_run %}
+                            <div class="res-card-header"
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.75rem;">
+                                <h4 style="margin: 0;">Status:</h4>
+                                {% if checker_results.status == 'ACCEPTED' %}
+                                <span class="badge badge-success"
+                                    style="font-size: 1.1rem; padding: 0.4rem 1rem;">DESIGN ACCEPTED</span>
+                                {% else %}
+                                <span class="badge badge-error" style="font-size: 1.1rem; padding: 0.4rem 1rem;">DESIGN
+                                    REJECTED</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="res-card-body">
+                                <div class="res-metric"
+                                    style="display: flex; justify-content: space-between; margin-bottom: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+                                    <span class="label" style="color: var(--text-muted);">Width Compliance (70 to 110
+                                        mm)</span>
+                                    <span class="font-semibold"
+                                        style="color: {% if checker_results.width == 'PASS' %}#10B981{% else %}#EF4444{% endif %}; font-weight: bold;">
+                                        {{ checker_results.width }}
+                                    </span>
+                                </div>
+                                <div class="res-metric"
+                                    style="display: flex; justify-content: space-between; margin-bottom: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+                                    <span class="label" style="color: var(--text-muted);">Height Compliance (140 to 220
+                                        mm)</span>
+                                    <span class="font-semibold"
+                                        style="color: {% if checker_results.height == 'PASS' %}#10B981{% else %}#EF4444{% endif %}; font-weight: bold;">
+                                        {{ checker_results.height }}
+                                    </span>
+                                </div>
+                                <div class="res-metric"
+                                    style="display: flex; justify-content: space-between; margin-bottom: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+                                    <span class="label" style="color: var(--text-muted);">Total Thickness (120 to 250
+                                        mm)</span>
+                                    <span class="font-semibold"
+                                        style="color: {% if checker_results.thickness == 'PASS' %}#10B981{% else %}#EF4444{% endif %}; font-weight: bold;">
+                                        {{ checker_results.thickness }} ({{ checker_results.tot_thick }} mm)
+                                    </span>
+                                </div>
+                                <div class="res-metric"
+                                    style="display: flex; justify-content: space-between; margin-bottom: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+                                    <span class="label" style="color: var(--text-muted);">Total Mass (&le; 2.0
+                                        kg)</span>
+                                    <span class="font-semibold"
+                                        style="color: {% if checker_results.mass == 'PASS' %}#10B981{% else %}#EF4444{% endif %}; font-weight: bold;">
+                                        {{ checker_results.mass }}
+                                    </span>
+                                </div>
+                                <div class="res-metric"
+                                    style="display: flex; justify-content: space-between; margin-bottom: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+                                    <span class="label" style="color: var(--text-muted);">Energy Absorption (&ge; 7358
+                                        J)</span>
+                                    <span class="font-semibold"
+                                        style="color: {% if checker_results.energy == 'PASS' %}#10B981{% else %}#EF4444{% endif %}; font-weight: bold;">
+                                        {{ checker_results.energy }}
+                                    </span>
+                                </div>
+                                <div class="res-metric"
+                                    style="display: flex; justify-content: space-between; margin-bottom: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+                                    <span class="label" style="color: var(--text-muted);">Peak Impact Force (&le; 80,000
+                                        N)</span>
+                                    <span class="font-semibold"
+                                        style="color: {% if checker_results.force == 'PASS' %}#10B981{% else %}#EF4444{% endif %}; font-weight: bold;">
+                                        {{ checker_results.force }}
+                                    </span>
+                                </div>
+                                <div class="res-metric"
+                                    style="display: flex; justify-content: space-between; margin-bottom: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+                                    <span class="label" style="color: var(--text-muted);">Peak Deceleration (&le; 40
+                                        g)</span>
+                                    <span class="font-semibold"
+                                        style="color: {% if checker_results.peak_g == 'PASS' %}#10B981{% else %}#EF4444{% endif %}; font-weight: bold;">
+                                        {{ checker_results.peak_g }}
+                                    </span>
+                                </div>
+                                <div class="res-metric"
+                                    style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+                                    <span class="label" style="color: var(--text-muted);">Overall SEA (&ge; 5.0
+                                        kJ/kg)</span>
+                                    <span class="font-semibold"
+                                        style="color: {% if checker_results.sea == 'PASS' %}#10B981{% else %}#EF4444{% endif %}; font-weight: bold;">
+                                        {{ checker_results.sea }}
+                                    </span>
+                                </div>
+
+                                <div
+                                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                                    <div
+                                        style="background: rgba(255,255,255,0.03); padding: 0.75rem; border-radius: 6px; text-align: center; border: 1px solid rgba(255,255,255,0.05);">
+                                        <span
+                                            style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Constraints
+                                            Passed</span>
+                                        <span class="font-mono"
+                                            style="font-size: 1.3rem; font-weight: bold; color: var(--primary);">{{
+                                            checker_results.passed_count }} / {{ checker_results.total_count }}</span>
+                                    </div>
+                                    <div
+                                        style="background: rgba(255,255,255,0.03); padding: 0.75rem; border-radius: 6px; text-align: center; border: 1px solid rgba(255,255,255,0.05);">
+                                        <span
+                                            style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Compliance
+                                            Score</span>
+                                        <span class="font-mono"
+                                            style="font-size: 1.3rem; font-weight: bold; color: var(--primary);">{{
+                                            "{:.1f}".format(checker_results.compliance_pct) }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+                                <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">📋</span>
+                                <p style="margin: 0; font-size: 0.95rem;">Retrieve parameters and click "Check
+                                    Compliance" to run the validation rules.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Client-side Visual Tab Switching & UI helpers JavaScript -->
+    <script>
+        function switchTab(tabId) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Deactivate all sidebar items
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+
+            // Show current tab
+            const activeTab = document.getElementById(tabId);
+            if (activeTab) {
+                activeTab.classList.add('active');
+            }
+
+            // Highlight current sidebar item
+            const activeNavItem = document.querySelector(`.nav-item[data-target="${tabId}"]`);
+            if (activeNavItem) {
+                activeNavItem.classList.add('active');
+            }
+        }
+
+        const materialsData = {
+            {% for mat in materials %}
+        "{{ mat.name }}": { density: {{ mat.density }}, sea: {{ mat.sea }} },
+        {% endfor %}
+        };
+
+        function onMaterialChange(selectElement) {
+            const mat = selectElement.value;
+            if (materialsData[mat]) {
+                const densityInput = document.getElementById('opt-density');
+                const seaInput = document.getElementById('opt-sea');
+                if (densityInput) densityInput.value = materialsData[mat].density;
+                if (seaInput) seaInput.value = materialsData[mat].sea;
+            }
+        }
+
+        function editMaterial(name, density, sea) {
+            document.getElementById('mat-name').value = name;
+            document.getElementById('mat-density').value = density;
+            document.getElementById('mat-sea').value = sea;
+            document.getElementById('form-title').innerText = "Edit Material";
+            document.getElementById('mat-submit-btn').innerText = "Update Material";
+            document.getElementById('mat-cancel-btn').style.display = "inline-block";
+            document.getElementById('mat-name').focus();
+        }
+
+        function cancelEdit() {
+            document.getElementById('mat-name').value = "";
+            document.getElementById('mat-density').value = "";
+            document.getElementById('mat-sea').value = "";
+            document.getElementById('form-title').innerText = "Add New Material";
+            document.getElementById('mat-submit-btn').innerText = "Save Material";
+            document.getElementById('mat-cancel-btn').style.display = "none";
+        }
+
+        function updateGeometryCalculations() {
+            const width = parseFloat(document.getElementById('input-width').value) || 0;
+            const height = parseFloat(document.getElementById('input-height').value) || 0;
+            const t1 = parseFloat(document.getElementById('input-t1').value) || 0;
+            const t2 = parseFloat(document.getElementById('input-t2').value) || 0;
+            const t3 = parseFloat(document.getElementById('input-t3').value) || 0;
+            const t4 = parseFloat(document.getElementById('input-t4').value) || 0;
+
+            const area = width * height;
+            const v1 = area * t1;
+            const v2 = area * t2;
+            const v3 = area * t3;
+            const v4 = area * t4;
+            const total_thickness = t1 + t2 + t3 + t4;
+            const total_volume = area * total_thickness;
+
+            const formatNum = (num) => num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            const elArea = document.getElementById('res-area');
+            const elV1 = document.getElementById('res-v1');
+            const elV2 = document.getElementById('res-v2');
+            const elV3 = document.getElementById('res-v3');
+            const elV4 = document.getElementById('res-v4');
+            const elTotalThickness = document.getElementById('res-total-thickness');
+            const elTotalVolume = document.getElementById('res-total-volume');
+
+            if (elArea) elArea.innerText = formatNum(area);
+            if (elV1) elV1.innerText = formatNum(v1);
+            if (elV2) elV2.innerText = formatNum(v2);
+            if (elV3) elV3.innerText = formatNum(v3);
+            if (elV4) elV4.innerText = formatNum(v4);
+            if (elTotalThickness) elTotalThickness.innerText = formatNum(total_thickness);
+            if (elTotalVolume) elTotalVolume.innerText = formatNum(total_volume);
+        }
+
+        function updateLayerCalculations() {
+            let totalMass = 0.0;
+            let totalEnergy = 0.0;
+            let totalArea = 0.0;
+
+            const layers = [];
+
+            for (let i = 1; i <= 4; i++) {
+                const matSelect = document.getElementById(`input-layer-mat-${i}`);
+                const matName = matSelect ? matSelect.value : "";
+                const w = parseFloat(document.getElementById(`input-layer-w-${i}`).value) || 0;
+                const h = parseFloat(document.getElementById(`input-layer-h-${i}`).value) || 0;
+                const t = parseFloat(document.getElementById(`input-layer-t-${i}`).value) || 0;
+
+                const density = (materialsData[matName] ? materialsData[matName].density : 0) || 0;
+                const sea = (materialsData[matName] ? materialsData[matName].sea : 0) || 0;
+
+                const area = w * h;
+                const volume = area * t;
+                const mass = volume * 1e-9 * density;
+                const energy = mass * sea * 1000.0;
+
+                layers.push({
+                    i,
+                    matName,
+                    area,
+                    volume,
+                    mass,
+                    sea,
+                    energy
+                });
+
+                totalMass += mass;
+                totalEnergy += energy;
+                totalArea += area;
+            }
+
+            const overallSea = totalMass > 0 ? (totalEnergy / (totalMass * 1000.0)) : 0.0;
+
+            const formatNum = (num, decimals = 2) => num.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+            layers.forEach(layer => {
+                const areaPct = totalArea > 0 ? (layer.area / totalArea * 100.0) : 0.0;
+                const massPct = totalMass > 0 ? (layer.mass / totalMass * 100.0) : 0.0;
+                const energyPct = totalEnergy > 0 ? (layer.energy / totalEnergy * 100.0) : 0.0;
+
+                const elMat = document.getElementById(`res-layer-mat-${layer.i}`);
+                const elArea = document.getElementById(`res-layer-area-${layer.i}`);
+                const elVol = document.getElementById(`res-layer-vol-${layer.i}`);
+                const elMass = document.getElementById(`res-layer-mass-${layer.i}`);
+                const elSea = document.getElementById(`res-layer-sea-${layer.i}`);
+                const elEnergy = document.getElementById(`res-layer-energy-${layer.i}`);
+                const elAreaPct = document.getElementById(`res-layer-area-pct-${layer.i}`);
+                const elMassPct = document.getElementById(`res-layer-mass-pct-${layer.i}`);
+                const elEnergyPct = document.getElementById(`res-layer-energy-pct-${layer.i}`);
+
+                if (elMat) elMat.innerText = layer.matName;
+                if (elArea) elArea.innerText = formatNum(layer.area);
+                if (elVol) elVol.innerText = formatNum(layer.volume);
+                if (elMass) elMass.innerText = formatNum(layer.mass, 4);
+                if (elSea) elSea.innerText = formatNum(layer.sea);
+                if (elEnergy) elEnergy.innerText = formatNum(layer.energy);
+                if (elAreaPct) elAreaPct.innerText = formatNum(areaPct);
+                if (elMassPct) elMassPct.innerText = formatNum(massPct);
+                if (elEnergyPct) elEnergyPct.innerText = formatNum(energyPct);
+            });
+
+            const elTotalsMass = document.getElementById('res-totals-mass');
+            const elTotalsSea = document.getElementById('res-totals-sea');
+            const elTotalsEnergy = document.getElementById('res-totals-energy');
+
+            if (elTotalsMass) elTotalsMass.innerText = formatNum(totalMass, 4);
+            if (elTotalsSea) elTotalsSea.innerText = formatNum(overallSea);
+            if (elTotalsEnergy) elTotalsEnergy.innerText = formatNum(totalEnergy);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputs = ['input-width', 'input-height', 'input-t1', 'input-t2', 'input-t3', 'input-t4'];
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', updateGeometryCalculations);
+                }
+            });
+
+            const layerInputs = [];
+            for (let i = 1; i <= 4; i++) {
+                layerInputs.push(`input-layer-mat-${i}`);
+                layerInputs.push(`input-layer-w-${i}`);
+                layerInputs.push(`input-layer-h-${i}`);
+                layerInputs.push(`input-layer-t-${i}`);
+            }
+            layerInputs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (el.tagName === 'SELECT') {
+                        el.addEventListener('change', updateLayerCalculations);
+                    } else {
+                        el.addEventListener('input', updateLayerCalculations);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
